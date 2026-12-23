@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#11101b">
+<title>RAJ Sampler | Private Admin</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,Arial,sans-serif;background:#0b0b13;color:#f5f3ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#30205a 0,#12101d 42%,#090a10 100%);min-height:100vh;padding:22px}
+main{max-width:1080px;margin:auto}.brand{display:flex;align-items:center;gap:14px;margin:8px 0 22px}
+.logo{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,#a855f7,#5b21b6);font-weight:900;font-size:20px;box-shadow:0 8px 30px #7c3aed55}
+h1{font-size:clamp(22px,4vw,30px);margin:0;letter-spacing:.3px}.sub{color:#b8b1ce;font-size:13px;margin-top:4px}
+.card{background:#171522eF;border:1px solid #39304f;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 12px 35px #0005}
+h2{font-size:17px;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+label{display:block;color:#c9c2dc;font-size:12px;margin:0 0 6px}
+input,select{width:100%;border:1px solid #51476a;background:#0f0e18;color:#fff;border-radius:10px;padding:12px;font:inherit;outline:none}
+input:focus,select:focus{border-color:#b78bff;box-shadow:0 0 0 3px #8b5cf633}
+button{border:0;border-radius:10px;padding:11px 15px;font:inherit;font-weight:750;background:linear-gradient(135deg,#c084fc,#8b5cf6);color:#170d29;cursor:pointer;margin:5px 5px 0 0}
+button.secondary{background:#30283f;color:#eee7ff;border:1px solid #51476a}
+button.danger{background:#a83250;color:white}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.note{font-size:12px;color:#a9a1bd;line-height:1.5}.message{font-size:13px;color:#f2cf8a;white-space:pre-wrap;margin-top:8px}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px;font-size:13px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid #39304f;vertical-align:top}th{color:#bcb3d0;font-weight:650}
+.status{display:inline-block;border-radius:30px;padding:4px 9px;background:#342b46;color:#e7dcff;font-size:11px}
+.key{margin-top:10px;padding:12px;border-radius:10px;background:#0d0d16;border:1px solid #59466f;color:#f8d98e;overflow-wrap:anywhere;font-family:ui-monospace,monospace}
+.hidden{display:none}.footer{font-size:11px;color:#817993;text-align:center;padding:16px}
+@media(max-width:520px){body{padding:12px}.card{padding:14px}.brand{margin-bottom:14px}}
+</style>
+</head>
+<body><main>
+<header class="brand"><div class="logo">R</div><div><h1>RAJ SAMPLER</h1><div class="sub">Private License Administration · Owner access only</div></div></header>
+<section class="card">
+<h2>Secure connection</h2>
+<div class="grid">
+<div><label>Worker URL</label><input id="worker" value="https://raj-sampler-license.rajeshmeena-rm262.workers.dev"></div>
+<div><label>Admin Token</label><input id="token" type="password" autocomplete="off" placeholder="Enter Cloudflare Admin Token"></div>
+</div>
+<div class="row"><button onclick="loadLicenses()">Connect / Refresh</button><button class="secondary" onclick="clearToken()">Clear token</button></div>
+<div class="note">Token is kept only in this open browser page and is not saved by this dashboard. Do not share this page while connected.</div>
+<div id="message" class="message" role="status"></div>
+</section>
+<section class="card">
+<h2>Create new license</h2>
+<div class="grid">
+<div><label>Customer name</label><input id="name" placeholder="Customer name"></div>
+<div><label>Customer phone</label><input id="phone" inputmode="tel" placeholder="Phone number"></div>
+<div><label>Plan</label><select id="plan"><option value="6_MONTHS">6 Months</option><option value="YEARLY">1 Year</option><option value="LIFETIME">Lifetime</option></select></div>
+<div><label>Notes (optional)</label><input id="notes" placeholder="Optional notes"></div>
+</div>
+<button onclick="createLicense()">Create license</button>
+<div id="newkey" class="key hidden"></div>
+<div class="note">Copy a newly created key and store it securely. The dashboard displays it only in this session.</div>
+</section>
+<section class="card">
+<div class="row" style="justify-content:space-between"><h2 style="margin:0">License records</h2><button class="secondary" onclick="loadLicenses()">Refresh list</button></div>
+<div class="tablewrap"><table><thead><tr><th>Customer</th><th>Plan / Status</th><th>Active devices</th><th>Expiry</th><th>Actions</th></tr></thead><tbody id="rows"><tr><td colspan="5">Connect to load license records.</td></tr></tbody></table></div>
+</section>
+<div class="footer">RAJ Sampler · Private owner dashboard · Keep your Admin Token confidential</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function say(s){$('message').textContent=s}
+function clearToken(){$('token').value='';$('rows').innerHTML='<tr><td colspan="5">Connect to load license records.</td></tr>';$('newkey').classList.add('hidden');say('Token cleared from this page.')}
+async function api(path,body={}){
+ const base=$('worker').value.trim().replace(/\/+$/,'');
+ const token=$('token').value.trim();
+ if(!base||!token)throw Error('Worker URL and Admin Token are required.');
+ const r=await fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json','X-Admin-Token':token},body:JSON.stringify(body)});
+ const d=await r.json().catch(()=>({error:'Invalid server response'}));
+ if(!r.ok)throw Error(d.error||('HTTP '+r.status));
+ return d;
+}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function loadLicenses(){
+ try{
+  say('Loading license records…');const d=await api('/admin/list');
+  $('rows').innerHTML=(d.licenses||[]).map(x=>`<tr><td><b>${esc(x.customer_name||'—')}</b><br><span class="note">${esc(x.customer_phone||'')}</span></td><td>${esc(x.plan||'—')}<br><span class="status">${esc(x.status||'UNKNOWN')}</span></td><td>${Number(x.active_devices||0)}</td><td>${esc(x.expires_at||'Lifetime')}</td><td><button class="danger" onclick="revoke('${esc(x.id)}')">Revoke</button><button class="secondary" onclick="resetDevice('${esc(x.id)}')">Reset phone</button></td></tr>`).join('')||'<tr><td colspan="5">No licenses found.</td></tr>';
+  say('Loaded '+(d.licenses||[]).length+' license record(s).');
+ }catch(e){say('Connection error: '+e.message)}
+}
+async function createLicense(){
+ try{
+  const d=await api('/admin/licenses',{customerName:$('name').value.trim(),customerPhone:$('phone').value.trim(),plan:$('plan').value,notes:$('notes').value.trim()});
+  $('newkey').textContent='NEW LICENSE KEY — copy and store securely: '+d.licenseKey;
+  $('newkey').classList.remove('hidden');say('License created successfully.');await loadLicenses();
+ }catch(e){say('Create failed: '+e.message)}
+}
+async function revoke(id){
+ if(!confirm('Revoke this license? It will fail at the next online verification.'))return;
+ try{await api('/admin/revoke',{licenseId:id});say('Revoke request completed.');await loadLicenses()}catch(e){say('Revoke failed: '+e.message)}
+}
+async function resetDevice(id){
+ if(!confirm('Reset the phone binding? This allows the license to be activated on a phone again.'))return;
+ try{await api('/admin/reset-device',{licenseId:id});say('Device binding reset.');await loadLicenses()}catch(e){say('Reset failed: '+e.message)}
+}
+</script></body></html>
