@@ -55,6 +55,11 @@ button.danger{background:#a83250;color:white}.row{display:flex;gap:8px;align-ite
 <div class="row" style="justify-content:space-between"><h2 style="margin:0">License records</h2><button class="secondary" onclick="loadLicenses()">Refresh list</button></div>
 <div class="tablewrap"><table><thead><tr><th>Customer</th><th>Plan / Status</th><th>Active devices</th><th>Expiry</th><th>Actions</th></tr></thead><tbody id="rows"><tr><td colspan="5">Connect to load license records.</td></tr></tbody></table></div>
 </section>
+<section class="card" id="historyCard" style="display:none">
+ <div class="row" style="justify-content:space-between"><h2 style="margin:0">Verification history</h2><button class="secondary" onclick="closeHistory()">Close</button></div>
+ <div class="row"><button class="danger" onclick="deleteSelectedHistory()">Delete selected history</button><span class="note">Select one or more entries below.</span></div>
+ <div class="tablewrap"><table><thead><tr><th>Select</th><th>Verified at</th><th>Result</th><th>Device hash</th></tr></thead><tbody id="historyRows"><tr><td colspan="4">Choose History on a license.</td></tr></tbody></table></div>
+</section>
 <div class="footer">RAJ Sampler · Private owner dashboard · Keep your Admin Token confidential</div>
 </main>
 <script>
@@ -70,11 +75,12 @@ async function api(path,body={}){
  if(!r.ok)throw Error(d.error||('HTTP '+r.status));
  return d;
 }
+let currentHistoryLicense='';
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function loadLicenses(){
  try{
   say('Loading license records…');const d=await api('/admin/list');
-  $('rows').innerHTML=(d.licenses||[]).map(x=>`<tr><td><b>${esc(x.customer_name||'—')}</b><br><span class="note">${esc(x.customer_phone||'')}</span></td><td>${esc(x.plan||'—')}<br><span class="status">${esc(x.status||'UNKNOWN')}</span></td><td>${Number(x.active_devices||0)}</td><td>${esc(x.expires_at||'Lifetime')}</td><td><button class="danger" onclick="revoke('${esc(x.id)}')">Revoke</button><button class="secondary" onclick="resetDevice('${esc(x.id)}')">Reset phone</button></td></tr>`).join('')||'<tr><td colspan="5">No licenses found.</td></tr>';
+  $('rows').innerHTML=(d.licenses||[]).map(x=>`<tr><td><b>${esc(x.customer_name||'—')}</b><br><span class="note">${esc(x.customer_phone||'')}</span></td><td>${esc(x.plan||'—')}<br><span class="status">${esc(x.status||'UNKNOWN')}</span></td><td>${Number(x.active_devices||0)}</td><td>${esc(x.expires_at||'Lifetime')}</td><td><button class="danger" onclick="revoke('${esc(x.id)}')">Revoke</button><button class="secondary" onclick="resetDevice('${esc(x.id)}')">Reset phone</button><button class="secondary" onclick="rotateKey('${esc(x.id)}')">Replace key</button><button class="secondary" onclick="showHistory('${esc(x.id)}')">History</button><button class="danger" onclick="deleteLicense('${esc(x.id)}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="5">No licenses found.</td></tr>';
   say('Loaded '+(d.licenses||[]).length+' license record(s).');
  }catch(e){say('Connection error: '+e.message)}
 }
@@ -84,6 +90,30 @@ async function createLicense(){
   $('newkey').textContent='NEW LICENSE KEY — copy and store securely: '+d.licenseKey;
   $('newkey').classList.remove('hidden');say('License created successfully.');await loadLicenses();
  }catch(e){say('Create failed: '+e.message)}
+}
+async function rotateKey(id){
+ if(!confirm('Issue a replacement key? The old key will stop working. The current phone binding and expiry will be kept.'))return;
+ try{const d=await api('/admin/rotate-key',{licenseId:id});$('newkey').textContent='REPLACEMENT LICENSE KEY — copy and store securely: '+d.licenseKey;$('newkey').classList.remove('hidden');say('Replacement key created. Old key is no longer valid.');}
+ catch(e){say('Key replacement failed: '+e.message)}
+}
+async function deleteLicense(id){
+ if(!confirm('Permanently delete this license and its device and verification history? This cannot be undone.'))return;
+ try{await api('/admin/delete-license',{licenseId:id});say('License and related records deleted.');await loadLicenses();if(currentHistoryLicense===id)closeHistory();}
+ catch(e){say('Delete failed: '+e.message)}
+}
+async function showHistory(id){
+ try{currentHistoryLicense=id;say('Loading verification history…');const d=await api('/admin/history',{licenseId:id});
+ $('historyRows').innerHTML=(d.history||[]).map(x=>`<tr><td><input type="checkbox" class="historyCheck" value="${esc(x.id)}"></td><td>${esc(x.verified_at||'—')}</td><td>${esc(x.result||'—')}</td><td>${esc(x.device_id_hash||'—')}</td></tr>`).join('')||'<tr><td colspan="4">No verification history.</td></tr>';
+ $('historyCard').style.display='block';say('Loaded '+(d.history||[]).length+' history record(s).');$('historyCard').scrollIntoView({behavior:'smooth'});
+ }catch(e){say('History load failed: '+e.message)}
+}
+function closeHistory(){$('historyCard').style.display='none';currentHistoryLicense='';}
+async function deleteSelectedHistory(){
+ const ids=[...document.querySelectorAll('.historyCheck:checked')].map(x=>x.value);
+ if(!ids.length){say('Select at least one history record.');return;}
+ if(!confirm('Permanently delete '+ids.length+' selected history record(s)?'))return;
+ try{const d=await api('/admin/history/delete',{licenseId:currentHistoryLicense,ids});say('Deleted '+d.deleted+' history record(s).');await showHistory(currentHistoryLicense);}
+ catch(e){say('History delete failed: '+e.message)}
 }
 async function revoke(id){
  if(!confirm('Revoke this license? It will fail at the next online verification.'))return;
