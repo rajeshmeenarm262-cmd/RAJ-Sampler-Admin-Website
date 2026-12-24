@@ -80,7 +80,7 @@ function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 async function loadLicenses(){
  try{
   say('Loading license records…');const d=await api('/admin/list');
-  $('rows').innerHTML=(d.licenses||[]).map(x=>`<tr><td><b>${esc(x.customer_name||'—')}</b><br><span class="note">${esc(x.customer_phone||'')}</span></td><td>${esc(x.plan||'—')}<br><span class="status">${esc(x.status||'UNKNOWN')}</span></td><td>${Number(x.active_devices||0)}</td><td>${esc(x.expires_at||'Lifetime')}</td><td><button class="danger" onclick="revoke('${esc(x.id)}')">Revoke</button><button class="secondary" onclick="resetDevice('${esc(x.id)}')">Reset phone</button><button class="secondary" onclick="rotateKey('${esc(x.id)}')">Replace key</button><button class="secondary" onclick="showHistory('${esc(x.id)}')">History</button><button class="secondary" onclick="showRenewalHistory('${esc(x.id)}')">Renewals</button><button class="danger" onclick="deleteLicense('${esc(x.id)}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="5">No licenses found.</td></tr>';
+  $('rows').innerHTML=(d.licenses||[]).map(x=>`<tr><td><b>${esc(x.customer_name||'—')}</b><br><span class="note">${esc(x.customer_phone||'')}</span></td><td>${esc(x.plan||'—')}<br><span class="status">${esc(x.status||'UNKNOWN')}</span></td><td>${Number(x.active_devices||0)}</td><td>${esc(x.expires_at||'Lifetime')}</td><td><button class="danger" onclick="revoke('${esc(x.id)}')">Revoke</button><button class="secondary" onclick="resetDevice('${esc(x.id)}')">Reset phone</button><button class="secondary" onclick="rotateKey('${esc(x.id)}')">Replace key</button><button class="secondary" onclick="showHistory('${esc(x.id)}')">History</button><button class="secondary" onclick="showRenewalHistory('${esc(x.id)}')"<button class="secondary" onclick="renewLicense('${esc(x.id)}')">Renew</button>>Renewals</button><button class="danger" onclick="deleteLicense('${esc(x.id)}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="5">No licenses found.</td></tr>';
   say('Loaded '+(d.licenses||[]).length+' license record(s).');
  }catch(e){say('Connection error: '+e.message)}
 }
@@ -110,6 +110,19 @@ async function showRenewalHistory(id){
     say('Renewal history failed: '+e.message);
   }
 }
+ async function renewLicense(id){
+  const choice=prompt('Renewal plan:\n1 = 6 Months\n2 = 1 Year\n3 = Lifetime','1');
+  if(choice===null)return;
+  const plans={'1':'6_MONTHS','2':'YEARLY','3':'LIFETIME'};
+  const plan=plans[choice.trim()];
+  if(!plan){say('Invalid plan.');return;}
+  if(!confirm('Renew this license? Existing phone binding will remain.'))return;
+  try{
+    const d=await api('/admin/renew',{licenseId:id,plan});
+    say('License renewed successfully. Expiry: '+(d.expiresAt||'Lifetime'));
+    await loadLicenses();
+  }catch(e){say('Renewal failed: '+e.message);}
+ }
  async function showHistory(id){
  try{currentHistoryLicense=id;say('Loading verification history…');const d=await api('/admin/history',{licenseId:id});
  $('historyRows').innerHTML=(d.history||[]).map(x=>`<tr><td><input type="checkbox" class="historyCheck" value="${esc(x.id)}"></td><td>${esc(x.verified_at||'—')}</td><td>${esc(x.result||'—')}</td><td>${esc(x.device_id_hash||'—')}</td></tr>`).join('')||'<tr><td colspan="4">No verification history.</td></tr>';
