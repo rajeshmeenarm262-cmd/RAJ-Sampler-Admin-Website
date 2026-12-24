@@ -1,0 +1,59 @@
+
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAJ Sampler TEST Key Check</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:#0b0b13;color:#f5f3ff;font:15px system-ui}
+main{max-width:600px;margin:25px auto}
+.card{background:#171522;border:1px solid #39304f;border-radius:16px;padding:18px}
+h2{margin-top:0}
+p{color:#b8b1ce;font-size:13px}
+label{display:block;margin:14px 0 6px}
+input{width:100%;padding:13px;border-radius:10px;border:1px solid #51476a;background:#0f0e18;color:white;font:inherit}
+button{margin-top:16px;padding:12px 18px;border:0;border-radius:10px;background:#a879f5;font-weight:bold}
+#result{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:15px;padding:12px;background:#0d0d16;border-radius:10px}
+</style>
+</head>
+<body>
+<main><div class="card">
+<h2>RAJ SAMPLER TEST — KEY CHECK</h2>
+<p>केवल TEST Worker के लिए। Production Key यहाँ इस्तेमाल न करें।</p>
+<label>TEST Worker URL</label>
+<input id="worker" value="https://raj-sampler-test.rajeshmeena-rm262.workers.dev">
+<label>TEST Admin Token</label>
+<input id="token" type="password" autocomplete="off">
+<label>TEST App से Copy की हुई License Key</label>
+<input id="key" autocomplete="off" placeholder="RAJ-...">
+<button onclick="checkKey()">Check Key</button>
+<div id="result">Result यहाँ दिखेगा।</div>
+</div></main>
+<script>
+async function checkKey(){
+ const out=document.getElementById('result');
+ const base=document.getElementById('worker').value.trim().replace(/\/+$/,'');
+ const token=document.getElementById('token').value.trim();
+ const licenseKey=document.getElementById('key').value;
+ if(!base||!token||!licenseKey.trim()){
+  out.textContent='तीनों जानकारी भरें।';return;
+ }
+ out.textContent='जाँच हो रही है...';
+ try{
+  const r=await fetch(base+'/admin/diagnose-key',{
+   method:'POST',
+   headers:{'Content-Type':'application/json','X-Admin-Token':token},
+   body:JSON.stringify({licenseKey})
+  });
+  const d=await r.json();
+  if(!r.ok)throw Error(d.error||'HTTP '+r.status);
+  out.textContent=d.found
+   ? 'KEY MATCH: YES\nCustomer: '+(d.customerName||'—')+'\nStatus: '+(d.status||'—')+'\nPlan: '+(d.plan||'—')+'\nExact match: '+d.exactMatch+'\nTrimmed match: '+d.trimmedMatch
+   : 'KEY MATCH: NO\nDatabase में Key नहीं मिली।';
+ }catch(e){out.textContent='जाँच विफल: '+e.message;}
+}
+</script>
+</body>
+</html>
