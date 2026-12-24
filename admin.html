@@ -7,142 +7,374 @@
 <title>RAJ Sampler | Private Admin</title>
 <style>
 :root{color-scheme:dark;font-family:Inter,system-ui,Arial,sans-serif;background:#0b0b13;color:#f5f3ff}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#30205a 0,#12101d 42%,#090a10 100%);min-height:100vh;padding:22px}
-main{max-width:1080px;margin:auto}.brand{display:flex;align-items:center;gap:14px;margin:8px 0 22px}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#30205a 0,#12101d 42%,#090a10 100%);min-height:100vh;padding:22px}
+main{max-width:1080px;margin:auto}
+.brand{display:flex;align-items:center;gap:14px;margin:8px 0 22px}
 .logo{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,#a855f7,#5b21b6);font-weight:900;font-size:20px;box-shadow:0 8px 30px #7c3aed55}
-h1{font-size:clamp(22px,4vw,30px);margin:0;letter-spacing:.3px}.sub{color:#b8b1ce;font-size:13px;margin-top:4px}
+h1{font-size:clamp(22px,4vw,30px);margin:0;letter-spacing:.3px}
+.sub{color:#b8b1ce;font-size:13px;margin-top:4px}
 .card{background:#171522eF;border:1px solid #39304f;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 12px 35px #0005}
-h2{font-size:17px;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+h2{font-size:17px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
 label{display:block;color:#c9c2dc;font-size:12px;margin:0 0 6px}
 input,select{width:100%;border:1px solid #51476a;background:#0f0e18;color:#fff;border-radius:10px;padding:12px;font:inherit;outline:none}
 input:focus,select:focus{border-color:#b78bff;box-shadow:0 0 0 3px #8b5cf633}
 button{border:0;border-radius:10px;padding:11px 15px;font:inherit;font-weight:750;background:linear-gradient(135deg,#c084fc,#8b5cf6);color:#170d29;cursor:pointer;margin:5px 5px 0 0}
 button.secondary{background:#30283f;color:#eee7ff;border:1px solid #51476a}
-button.danger{background:#a83250;color:white}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.note{font-size:12px;color:#a9a1bd;line-height:1.5}.message{font-size:13px;color:#f2cf8a;white-space:pre-wrap;margin-top:8px}
-.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px;font-size:13px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid #39304f;vertical-align:top}th{color:#bcb3d0;font-weight:650}
+button.danger{background:#a83250;color:white}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.note{font-size:12px;color:#a9a1bd;line-height:1.5}
+.message{font-size:13px;color:#f2cf8a;white-space:pre-wrap;margin-top:8px}
+.tablewrap{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:650px;font-size:13px}
+th,td{text-align:left;padding:11px 9px;border-bottom:1px solid #39304f;vertical-align:top}
+th{color:#bcb3d0;font-weight:650}
 .status{display:inline-block;border-radius:30px;padding:4px 9px;background:#342b46;color:#e7dcff;font-size:11px}
 .key{margin-top:10px;padding:12px;border-radius:10px;background:#0d0d16;border:1px solid #59466f;color:#f8d98e;overflow-wrap:anywhere;font-family:ui-monospace,monospace}
-.hidden{display:none}.footer{font-size:11px;color:#817993;text-align:center;padding:16px}
+.hidden{display:none}
+.footer{font-size:11px;color:#817993;text-align:center;padding:16px}
 @media(max-width:520px){body{padding:12px}.card{padding:14px}.brand{margin-bottom:14px}}
 </style>
 </head>
-<body><main>
-<header class="brand"><div class="logo">R</div><div><h1>RAJ SAMPLER</h1><div class="sub">Private License Administration · Owner access only</div></div></header>
+<body>
+<main>
+<header class="brand">
+<div class="logo">R</div>
+<div>
+<h1>RAJ SAMPLER</h1>
+<div class="sub">Private License Administration · Owner access only</div>
+</div>
+</header>
+
 <section class="card">
 <h2>Secure connection</h2>
 <div class="grid">
-<div><label>Worker URL</label><input id="worker" value="https://raj-sampler-license.rajeshmeena-rm262.workers.dev"></div>
-<div><label>Admin Token</label><input id="token" type="password" autocomplete="off" placeholder="Enter Cloudflare Admin Token"></div>
+<div>
+<label>Worker URL</label>
+<input id="worker" value="https://raj-sampler-license.rajeshmeena-rm262.workers.dev">
 </div>
-<div class="row"><button onclick="loadLicenses()">Connect / Refresh</button><button class="secondary" onclick="clearToken()">Clear token</button></div>
+<div>
+<label>Admin Token</label>
+<input id="token" type="password" autocomplete="off" placeholder="Enter Cloudflare Admin Token">
+</div>
+</div>
+<div class="row">
+<button onclick="loadLicenses()">Connect / Refresh</button>
+<button class="secondary" onclick="clearToken()">Clear token</button>
+</div>
 <div class="note">Token is kept only in this open browser page and is not saved by this dashboard. Do not share this page while connected.</div>
 <div id="message" class="message" role="status"></div>
 </section>
+
 <section class="card">
 <h2>Create new license</h2>
 <div class="grid">
 <div><label>Customer name</label><input id="name" placeholder="Customer name"></div>
 <div><label>Customer phone</label><input id="phone" inputmode="tel" placeholder="Phone number"></div>
-<div><label>Plan</label><select id="plan"><option value="6_MONTHS">6 Months</option><option value="YEARLY">1 Year</option><option value="LIFETIME">Lifetime</option></select></div>
+<div>
+<label>Plan</label>
+<select id="plan">
+<option value="6_MONTHS">6 Months</option>
+<option value="YEARLY">1 Year</option>
+<option value="LIFETIME">Lifetime</option>
+</select>
+</div>
 <div><label>Notes (optional)</label><input id="notes" placeholder="Optional notes"></div>
 </div>
 <button onclick="createLicense()">Create license</button>
 <div id="newkey" class="key hidden"></div>
 <div class="note">Copy a newly created key and store it securely. The dashboard displays it only in this session.</div>
 </section>
+
 <section class="card">
-<div class="row" style="justify-content:space-between"><h2 style="margin:0">License records</h2><button class="secondary" onclick="loadLicenses()">Refresh list</button></div>
-<div class="tablewrap"><table><thead><tr><th>Customer</th><th>Plan / Status</th><th>Active devices</th><th>Expiry</th><th>Actions</th></tr></thead><tbody id="rows"><tr><td colspan="5">Connect to load license records.</td></tr></tbody></table></div>
+<div class="row" style="justify-content:space-between">
+<h2 style="margin:0">License records</h2>
+<button class="secondary" onclick="loadLicenses()">Refresh list</button>
+</div>
+<div class="tablewrap">
+<table>
+<thead>
+<tr><th>Customer</th><th>Plan / Status</th><th>Active devices</th><th>Expiry</th><th>Actions</th></tr>
+</thead>
+<tbody id="rows"><tr><td colspan="5">Connect to load license records.</td></tr></tbody>
+</table>
+</div>
 </section>
+
 <section class="card" id="historyCard" style="display:none">
- <div class="row" style="justify-content:space-between"><h2 style="margin:0">Verification history</h2><button class="secondary" onclick="closeHistory()">Close</button></div>
- <div class="row"><button class="danger" onclick="deleteSelectedHistory()">Delete selected history</button><span class="note">Select one or more entries below.</span></div>
- <div class="tablewrap"><table><thead><tr><th>Select</th><th>Verified at</th><th>Result</th><th>Device hash</th></tr></thead><tbody id="historyRows"><tr><td colspan="4">Choose History on a license.</td></tr></tbody></table></div>
+<div class="row" style="justify-content:space-between">
+<h2 style="margin:0">Verification history</h2>
+<button class="secondary" onclick="closeHistory()">Close</button>
+</div>
+<div class="row">
+<button class="danger" onclick="deleteSelectedHistory()">Delete selected history</button>
+<span class="note">Select one or more entries below.</span>
+</div>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Select</th><th>Verified at</th><th>Result</th><th>Device hash</th></tr></thead>
+<tbody id="historyRows"><tr><td colspan="4">Choose History on a license.</td></tr></tbody>
+</table>
+</div>
 </section>
+
 <div class="footer">RAJ Sampler · Private owner dashboard · Keep your Admin Token confidential</div>
 </main>
+
 <script>
 const $=id=>document.getElementById(id);
-function say(s){$('message').textContent=s}
-function clearToken(){$('token').value='';$('rows').innerHTML='<tr><td colspan="5">Connect to load license records.</td></tr>';$('newkey').classList.add('hidden');say('Token cleared from this page.')}
+
+function say(s){
+  $('message').textContent=s;
+}
+
+function clearToken(){
+  $('token').value='';
+  $('rows').innerHTML='<tr><td colspan="5">Connect to load license records.</td></tr>';
+  $('newkey').classList.add('hidden');
+  say('Token cleared from this page.');
+}
+
 async function api(path,body={}){
- const base=$('worker').value.trim().replace(/\/+$/,'');
- const token=$('token').value.trim();
- if(!base||!token)throw Error('Worker URL and Admin Token are required.');
- const r=await fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json','X-Admin-Token':token},body:JSON.stringify(body)});
- const d=await r.json().catch(()=>({error:'Invalid server response'}));
- if(!r.ok)throw Error(d.error||('HTTP '+r.status));
- return d;
+  const base=$('worker').value.trim().replace(/\/+$/,'');
+  const token=$('token').value.trim();
+
+  if(!base||!token)throw Error('Worker URL and Admin Token are required.');
+
+  const r=await fetch(base+path,{
+    method:'POST',
+    headers:{
+      'Content-Type':'application/json',
+      'X-Admin-Token':token
+    },
+    body:JSON.stringify(body)
+  });
+
+  const d=await r.json().catch(()=>({error:'Invalid server response'}));
+
+  if(!r.ok)throw Error(d.error||('HTTP '+r.status));
+
+  return d;
 }
+
 let currentHistoryLicense='';
-function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+function esc(v){
+  return String(v??'').replace(/[&<>"']/g,c=>({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  }[c]));
+}
+
 async function loadLicenses(){
- try{
-  say('Loading license records…');const d=await api('/admin/list');
-  $('rows').innerHTML=(d.licenses||[]).map(x=>`<tr><td><b>${esc(x.customer_name||'—')}</b><br><span class="note">${esc(x.customer_phone||'')}</span></td><td>${esc(x.plan||'—')}<br><span class="status">${esc(x.status||'UNKNOWN')}</span></td><td>${Number(x.active_devices||0)}</td><td>${esc(x.expires_at||'Lifetime')}</td><td><button class="danger" onclick="revoke('${esc(x.id)}')">Revoke</button><button class="secondary" onclick="resetDevice('${esc(x.id)}')">Reset phone</button><button class="secondary" onclick="rotateKey('${esc(x.id)}')">Replace key</button><button class="secondary"<button class="secondary" onclick="showRenewalHistory('${esc(x.id)}')">Renewals</button><button class="secondary" onclick="renewLicense('${esc(x.id)}')">Renew</button><button class="danger" onclick="deleteLicense('${esc(x.id)}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="5">No licenses found.</td></tr>';
-  say('Loaded '+(d.licenses||[]).length+' license record(s).');
- }catch(e){say('Connection error: '+e.message)}
+  try{
+    say('Loading license records…');
+    const d=await api('/admin/list');
+
+    $('rows').innerHTML=(d.licenses||[]).map(x=>`
+      <tr>
+        <td>
+          <b>${esc(x.customer_name||'—')}</b><br>
+          <span class="note">${esc(x.customer_phone||'')}</span>
+        </td>
+        <td>
+          ${esc(x.plan||'—')}<br>
+          <span class="status">${esc(x.status||'UNKNOWN')}</span>
+        </td>
+        <td>${Number(x.active_devices||0)}</td>
+        <td>${esc(x.expires_at||'Lifetime')}</td>
+        <td>
+          <button class="danger" onclick="revoke('${esc(x.id)}')">Revoke</button>
+          <button class="secondary" onclick="resetDevice('${esc(x.id)}')">Reset phone</button>
+          <button class="secondary" onclick="rotateKey('${esc(x.id)}')">Replace key</button>
+          <button class="secondary" onclick="showHistory('${esc(x.id)}')">History</button>
+          <button class="secondary" onclick="showRenewalHistory('${esc(x.id)}')">Renewals</button>
+          <button class="secondary" onclick="renewLicense('${esc(x.id)}')">Renew</button>
+          <button class="danger" onclick="deleteLicense('${esc(x.id)}')">Delete</button>
+        </td>
+      </tr>
+    `).join('')||'<tr><td colspan="5">No licenses found.</td></tr>';
+
+    say('Loaded '+(d.licenses||[]).length+' license record(s).');
+  }catch(e){
+    say('Connection error: '+e.message);
+  }
 }
+
 async function createLicense(){
- try{
-  const d=await api('/admin/licenses',{customerName:$('name').value.trim(),customerPhone:$('phone').value.trim(),plan:$('plan').value,notes:$('notes').value.trim()});
-  $('newkey').textContent='NEW LICENSE KEY — copy and store securely: '+d.licenseKey;
-  $('newkey').classList.remove('hidden');say('License created successfully.');await loadLicenses();
- }catch(e){say('Create failed: '+e.message)}
+  try{
+    const d=await api('/admin/licenses',{
+      customerName:$('name').value.trim(),
+      customerPhone:$('phone').value.trim(),
+      plan:$('plan').value,
+      notes:$('notes').value.trim()
+    });
+
+    $('newkey').textContent='NEW LICENSE KEY — copy and store securely: '+d.licenseKey;
+    $('newkey').classList.remove('hidden');
+    say('License created successfully.');
+    await loadLicenses();
+  }catch(e){
+    say('Create failed: '+e.message);
+  }
 }
+
 async function rotateKey(id){
- if(!confirm('Issue a replacement key? The old key will stop working. The current phone binding and expiry will be kept.'))return;
- try{const d=await api('/admin/rotate-key',{licenseId:id});$('newkey').textContent='REPLACEMENT LICENSE KEY — copy and store securely: '+d.licenseKey;$('newkey').classList.remove('hidden');say('Replacement key created. Old key is no longer valid.');}
- catch(e){say('Key replacement failed: '+e.message)}
+  if(!confirm('Issue a replacement key? The old key will stop working. The current phone binding and expiry will be kept.'))return;
+
+  try{
+    const d=await api('/admin/rotate-key',{licenseId:id});
+    $('newkey').textContent='REPLACEMENT LICENSE KEY — copy and store securely: '+d.licenseKey;
+    $('newkey').classList.remove('hidden');
+    say('Replacement key created. Old key is no longer valid.');
+  }catch(e){
+    say('Key replacement failed: '+e.message);
+  }
 }
+
 async function deleteLicense(id){
- if(!confirm('Permanently delete this license and its device and verification history? This cannot be undone.'))return;
- try{await api('/admin/delete-license',{licenseId:id});say('License and related records deleted.');await loadLicenses();if(currentHistoryLicense===id)closeHistory();}
- catch(e){say('Delete failed: '+e.message)}
+  if(!confirm('Permanently delete this license and its device and verification history? This cannot be undone.'))return;
+
+  try{
+    await api('/admin/delete-license',{licenseId:id});
+    say('License and related records deleted.');
+    await loadLicenses();
+    if(currentHistoryLicense===id)closeHistory();
+  }catch(e){
+    say('Delete failed: '+e.message);
+  }
 }
+
 async function showRenewalHistory(id){
   try{
     const d=await api('/admin/renewal-history',{licenseId:id});
     const rows=d.renewals||[];
-    alert(rows.length ? rows.map(r=>`${r.old_plan} → ${r.new_plan}\nपुरानी expiry: ${r.old_expires_at||'Lifetime'}\nनई expiry: ${r.new_expires_at||'Lifetime'}\nRenewed: ${r.renewed_at}`).join('\n\n') : 'No renewal history found.');
+
+    alert(rows.length
+      ? rows.map(r=>
+          `${r.old_plan} → ${r.new_plan}\n`+
+          `पुरानी expiry: ${r.old_expires_at||'Lifetime'}\n`+
+          `नई expiry: ${r.new_expires_at||'Lifetime'}\n`+
+          `Renewed: ${r.renewed_at}`
+        ).join('\n\n')
+      : 'No renewal history found.'
+    );
   }catch(e){
     say('Renewal history failed: '+e.message);
   }
 }
- async function renewLicense(id){
-  const choice=prompt('Renewal plan:\n1 = 6 Months\n2 = 1 Year\n3 = Lifetime','1');
+
+async function renewLicense(id){
+  const choice=prompt(
+    'Renewal plan:\n1 = 6 Months\n2 = 1 Year\n3 = Lifetime',
+    '1'
+  );
+
   if(choice===null)return;
-  const plans={'1':'6_MONTHS','2':'YEARLY','3':'LIFETIME'};
+
+  const plans={
+    '1':'6_MONTHS',
+    '2':'YEARLY',
+    '3':'LIFETIME'
+  };
+
   const plan=plans[choice.trim()];
-  if(!plan){say('Invalid plan.');return;}
+
+  if(!plan){
+    say('Invalid plan.');
+    return;
+  }
+
   if(!confirm('Renew this license? Existing phone binding will remain.'))return;
+
   try{
     const d=await api('/admin/renew',{licenseId:id,plan});
     say('License renewed successfully. Expiry: '+(d.expiresAt||'Lifetime'));
     await loadLicenses();
-  }catch(e){say('Renewal failed: '+e.message);}
- }
- async function showHistory(id){
- try{currentHistoryLicense=id;say('Loading verification history…');const d=await api('/admin/history',{licenseId:id});
- $('historyRows').innerHTML=(d.history||[]).map(x=>`<tr><td><input type="checkbox" class="historyCheck" value="${esc(x.id)}"></td><td>${esc(x.verified_at||'—')}</td><td>${esc(x.result||'—')}</td><td>${esc(x.device_id_hash||'—')}</td></tr>`).join('')||'<tr><td colspan="4">No verification history.</td></tr>';
- $('historyCard').style.display='block';say('Loaded '+(d.history||[]).length+' history record(s).');$('historyCard').scrollIntoView({behavior:'smooth'});
- }catch(e){say('History load failed: '+e.message)}
+  }catch(e){
+    say('Renewal failed: '+e.message);
+  }
 }
-function closeHistory(){$('historyCard').style.display='none';currentHistoryLicense='';}
+
+async function showHistory(id){
+  try{
+    currentHistoryLicense=id;
+    say('Loading verification history…');
+
+    const d=await api('/admin/history',{licenseId:id});
+
+    $('historyRows').innerHTML=(d.history||[]).map(x=>`
+      <tr>
+        <td><input type="checkbox" class="historyCheck" value="${esc(x.id)}"></td>
+        <td>${esc(x.verified_at||'—')}</td>
+        <td>${esc(x.result||'—')}</td>
+        <td>${esc(x.device_id_hash||'—')}</td>
+      </tr>
+    `).join('')||'<tr><td colspan="4">No verification history.</td></tr>';
+
+    $('historyCard').style.display='block';
+    say('Loaded '+(d.history||[]).length+' history record(s).');
+    $('historyCard').scrollIntoView({behavior:'smooth'});
+  }catch(e){
+    say('History load failed: '+e.message);
+  }
+}
+
+function closeHistory(){
+  $('historyCard').style.display='none';
+  currentHistoryLicense='';
+}
+
 async function deleteSelectedHistory(){
- const ids=[...document.querySelectorAll('.historyCheck:checked')].map(x=>x.value);
- if(!ids.length){say('Select at least one history record.');return;}
- if(!confirm('Permanently delete '+ids.length+' selected history record(s)?'))return;
- try{const d=await api('/admin/history/delete',{licenseId:currentHistoryLicense,ids});say('Deleted '+d.deleted+' history record(s).');await showHistory(currentHistoryLicense);}
- catch(e){say('History delete failed: '+e.message)}
+  const ids=[...document.querySelectorAll('.historyCheck:checked')].map(x=>x.value);
+
+  if(!ids.length){
+    say('Select at least one history record.');
+    return;
+  }
+
+  if(!confirm('Permanently delete '+ids.length+' selected history record(s)?'))return;
+
+  try{
+    const d=await api('/admin/history/delete',{
+      licenseId:currentHistoryLicense,
+      ids
+    });
+
+    say('Deleted '+d.deleted+' history record(s).');
+    await showHistory(currentHistoryLicense);
+  }catch(e){
+    say('History delete failed: '+e.message);
+  }
 }
+
 async function revoke(id){
- if(!confirm('Revoke this license? It will fail at the next online verification.'))return;
- try{await api('/admin/revoke',{licenseId:id});say('Revoke request completed.');await loadLicenses()}catch(e){say('Revoke failed: '+e.message)}
+  if(!confirm('Revoke this license? It will fail at the next online verification.'))return;
+
+  try{
+    await api('/admin/revoke',{licenseId:id});
+    say('Revoke request completed.');
+    await loadLicenses();
+  }catch(e){
+    say('Revoke failed: '+e.message);
+  }
 }
+
 async function resetDevice(id){
- if(!confirm('Reset the phone binding? This allows the license to be activated on a phone again.'))return;
- try{await api('/admin/reset-device',{licenseId:id});say('Device binding reset.');await loadLicenses()}catch(e){say('Reset failed: '+e.message)}
+  if(!confirm('Reset the phone binding? This allows the license to be activated on a phone again.'))return;
+
+  try{
+    await api('/admin/reset-device',{licenseId:id});
+    say('Device binding reset.');
+    await loadLicenses();
+  }catch(e){
+    say('Reset failed: '+e.message);
+  }
 }
-</script></body></html>
+</script>
+</body>
+</html>
