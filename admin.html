@@ -163,25 +163,25 @@ function clearToken(){
   say('Token cleared from this page.');
 }
 
-async function api(path,body={}){
+async function api(path,body={},method='POST'){
   const base=$('worker').value.trim().replace(/\/+$/,'');
   const token=$('token').value.trim();
 
   if(!base||!token)throw Error('Worker URL and Admin Token are required.');
 
-  const r=await fetch(base+path,{
-    method:'POST',
-    headers:{
-      'Content-Type':'application/json',
-      'X-Admin-Token':token
-    },
-    body:JSON.stringify(body)
-  });
+  const options={
+    method,
+    headers:{'X-Admin-Token':token}
+  };
+  if(method!=='GET'){
+    options.headers['Content-Type']='application/json';
+    options.body=JSON.stringify(body);
+  }
 
+  const r=await fetch(base+path,options);
   const d=await r.json().catch(()=>({error:'Invalid server response'}));
 
   if(!r.ok)throw Error(d.error||('HTTP '+r.status));
-
   return d;
 }
 
@@ -407,7 +407,7 @@ async function loadPurchaseSettings(){
   const out=$('purchaseMessage');
   try{
     out.textContent='Loading purchase settings…';
-    const d=await api('/admin/purchase-settings');
+    const d=await api('/admin/purchase-settings',{},'GET');
     const s=d.settings||{};
     $('p6Regular').value=s.sixMonthRegular??499;
     $('p6Offer').value=s.sixMonthOffer??399;
