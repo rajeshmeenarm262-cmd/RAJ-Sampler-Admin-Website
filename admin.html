@@ -40,7 +40,7 @@ th{color:#bcb3d0;font-weight:650}
 <body>
 <main>
 <header class="brand">
-<img class="logo" src="logo.jpg" alt="RAJ Sampler original logo">
+<img class="logo" id="adminBrandLogo" src="logo.jpg" alt="RAJ Sampler original logo">
 <div>
 <h1>RAJ SAMPLER</h1>
 <div class="sub">Private License Administration · Owner access only</div>
@@ -133,6 +133,7 @@ th{color:#bcb3d0;font-weight:650}
 <div><label>WhatsApp नंबर (country code सहित)</label><input id="pWhatsapp" inputmode="numeric" placeholder="91XXXXXXXXXX"></div>
 <div><label>Help Line</label><input id="pHelpLine"></div>
 <div><label>Support Email</label><input id="pEmail" type="email"></div>
+<div><label>RAJ Sampler Logo Upload (PNG/JPG/WebP, अधिकतम 300 KB)</label><input id="pBrandLogoFile" type="file" accept="image/png,image/jpeg,image/webp"><div id="pBrandLogoPreview" style="margin-top:10px"></div></div>
 <div><label>PhonePe QR Image URL (वैकल्पिक)</label><input id="pQr" type="text" placeholder="https://..."><label style="margin-top:10px">या QR की फोटो यहाँ से चुनें (PNG/JPG/WebP, अधिकतम 300 KB)</label><input id="pQrFile" type="file" accept="image/png,image/jpeg,image/webp"><div id="pQrPreview" style="margin-top:10px"></div></div>
 </div>
 <div class="row" style="margin-top:12px">
@@ -420,6 +421,7 @@ async function loadPurchaseSettings(){
     $('pHelpLine').value=s.helpLine||'';
     $('pEmail').value=s.supportEmail||'';
     $('pQr').value=s.phonePeQrImage||''; $('pQrFile').value=''; showPurchaseQrPreview(s.phonePeQrImage||'');
+    window.currentBrandLogoImage=s.brandLogoImage||''; $('pBrandLogoFile').value=''; showBrandLogoPreview(window.currentBrandLogoImage); if(window.currentBrandLogoImage)$('adminBrandLogo').src=window.currentBrandLogoImage;
     out.textContent='Settings loaded from TEST Worker.';
   }catch(e){out.textContent='Load failed: '+e.message;}
 }
@@ -434,10 +436,13 @@ async function savePurchaseSettings(){
     whatsappNumber:$('pWhatsapp').value.trim(),
     helpLine:$('pHelpLine').value.trim(),
     supportEmail:$('pEmail').value.trim(),
-    phonePeQrImage:$('pQr').value.trim()
+    phonePeQrImage:$('pQr').value.trim(),
+    brandLogoImage:window.currentBrandLogoImage||''
   };
   const prices=[settings.sixMonthRegular,settings.sixMonthOffer,settings.yearlyRegular,settings.yearlyOffer,settings.lifetimeRegular,settings.lifetimeOffer];
   if(prices.some(v=>!Number.isSafeInteger(v)||v<0)){out.textContent='हर कीमत 0 या उससे बड़ी पूरी संख्या होनी चाहिए।';return;}
+  const logoFile=$('pBrandLogoFile').files[0];
+  if(logoFile){if(!['image/png','image/jpeg','image/webp'].includes(logoFile.type)||logoFile.size>300*1024){out.textContent='Logo PNG/JPG/WebP हो और 300 KB से छोटी हो।';return;}try{settings.brandLogoImage=await fileToDataUrl(logoFile);window.currentBrandLogoImage=settings.brandLogoImage;}catch(e){out.textContent='Logo फोटो पढ़ी नहीं जा सकी।';return;}}
   const qrFile=$('pQrFile').files[0];
   if(qrFile){if(!['image/png','image/jpeg','image/webp'].includes(qrFile.type)||qrFile.size>300*1024){out.textContent='QR फोटो PNG/JPG/WebP हो और 300 KB से छोटी हो।';return;}try{settings.phonePeQrImage=await fileToDataUrl(qrFile);}catch(e){out.textContent='QR फोटो पढ़ी नहीं जा सकी।';return;}}
   if(settings.phonePeQrImage&&!/^https:\/\//i.test(settings.phonePeQrImage)&&!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(settings.phonePeQrImage)){out.textContent='QR के लिए HTTPS लिंक या सही image file दें।';return;}
@@ -445,12 +450,14 @@ async function savePurchaseSettings(){
   try{
     out.textContent='Saving to TEST Worker…';
     await api('/admin/purchase-settings',{settings});
-    $('pQrFile').value=''; showPurchaseQrPreview(settings.phonePeQrImage); out.textContent='Purchase settings saved in TEST Worker.';
+    $('pQrFile').value=''; showPurchaseQrPreview(settings.phonePeQrImage); $('pBrandLogoFile').value=''; showBrandLogoPreview(settings.brandLogoImage); if(settings.brandLogoImage)$('adminBrandLogo').src=settings.brandLogoImage; out.textContent='Purchase settings and shared logo saved in TEST Worker.';
   }catch(e){out.textContent='Save failed: '+e.message;}
 }
 
 
 function fileToDataUrl(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(new Error('File read failed'));reader.readAsDataURL(file);});}
+function showBrandLogoPreview(src){const box=$('pBrandLogoPreview');if(!box)return;box.innerHTML='';if(!src)return;const img=document.createElement('img');img.src=src;img.alt='RAJ Sampler logo preview';img.style.cssText='width:110px;height:110px;object-fit:contain;border:1px solid #a98543;border-radius:16px;background:#101a2a;padding:5px';box.appendChild(img);}
+$('pBrandLogoFile')?.addEventListener('change',async()=>{const file=$('pBrandLogoFile').files[0];if(!file)return;if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>300*1024){$('purchaseMessage').textContent='Logo PNG/JPG/WebP हो और 300 KB से छोटी हो।';$('pBrandLogoFile').value='';return;}try{window.currentBrandLogoImage=await fileToDataUrl(file);showBrandLogoPreview(window.currentBrandLogoImage);$('adminBrandLogo').src=window.currentBrandLogoImage;}catch{$('purchaseMessage').textContent='Logo पढ़ने में समस्या हुई।';}});
 function showPurchaseQrPreview(src){const box=$('pQrPreview');if(!box)return;box.innerHTML='';if(!src)return;const img=document.createElement('img');img.src=src;img.alt='PhonePe QR preview';img.style.cssText='max-width:180px;max-height:180px;object-fit:contain;border:1px solid #65532f;border-radius:10px;padding:5px;background:#fff';box.appendChild(img);}
 $('pQrFile')?.addEventListener('change',async()=>{const file=$('pQrFile').files[0];if(!file)return;if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>300*1024){$('purchaseMessage').textContent='QR फोटो PNG/JPG/WebP हो और 300 KB से छोटी हो।';$('pQrFile').value='';return;}try{showPurchaseQrPreview(await fileToDataUrl(file));$('pQr').value='';}catch{$('purchaseMessage').textContent='QR फोटो पढ़ने में समस्या हुई।';}});
 </script>

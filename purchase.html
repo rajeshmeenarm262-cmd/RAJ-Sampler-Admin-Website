@@ -17,7 +17,7 @@
 <script>
 const WORKER_URL="https://raj-sampler-test.rajeshmeena-rm262.workers.dev";
 const $=id=>document.getElementById(id);
-let purchaseConfig={sixMonthRegular:499,sixMonthOffer:399,yearlyRegular:899,yearlyOffer:699,lifetimeRegular:1499,lifetimeOffer:1199,offerEnabled:true,whatsappNumber:"",helpLine:"",supportEmail:"",phonePeQrImage:""};
+let purchaseConfig={sixMonthRegular:499,sixMonthOffer:399,yearlyRegular:899,yearlyOffer:699,lifetimeRegular:1499,lifetimeOffer:1199,offerEnabled:true,whatsappNumber:"",helpLine:"",supportEmail:"",phonePeQrImage:"",brandLogoImage:""};
 const money=n=>"₹"+Number(n).toLocaleString("en-IN");
 function setPlanPrice(inputId,priceId,oldId,regular,offer){
  const input=document.querySelector('input[name="plan"][value="'+inputId+'"]');
@@ -29,6 +29,7 @@ function setPlanPrice(inputId,priceId,oldId,regular,offer){
 }
 function applySettings(s){
  purchaseConfig={...purchaseConfig,...s};
+ if(purchaseConfig.brandLogoImage){document.querySelectorAll(".brandmark img").forEach(im=>{im.src=purchaseConfig.brandLogoImage;im.alt="RAJ Sampler original logo";});}
  setPlanPrice("6 Months","price6","old6",purchaseConfig.sixMonthRegular,purchaseConfig.sixMonthOffer);
  setPlanPrice("1 Year","price12","old12",purchaseConfig.yearlyRegular,purchaseConfig.yearlyOffer);
  setPlanPrice("Lifetime","priceLife","oldLife",purchaseConfig.lifetimeRegular,purchaseConfig.lifetimeOffer);
