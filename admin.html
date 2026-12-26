@@ -120,6 +120,16 @@ th{color:#bcb3d0;font-weight:650}
 </section>
 
 
+
+<section class="card" id="paymentManagement">
+ <div class="row" style="justify-content:space-between"><h2 style="margin:0">Payment Management</h2><button class="secondary" onclick="loadPayments()">Refresh payments</button></div>
+ <p class="note">Approve करने से पहले PhonePe/बैंक में वास्तविक भुगतान की पुष्टि करें। केवल स्क्रीनशॉट देखकर Approve न करें। Approve करने पर एक नया INACTIVE लाइसेंस बनेगा।</p>
+ <div class="tablewrap"><table><thead><tr><th>Customer</th><th>Plan / Amount</th><th>Request</th><th>Status</th><th>Action</th></tr></thead><tbody id="paymentRows"><tr><td colspan="5">Connect करके Payment Requests लोड करें।</td></tr></tbody></table></div>
+ <div id="paymentMessage" class="message" role="status"></div>
+ <div id="paymentKey" class="key hidden"></div>
+ <div class="note">Payment History इसी सूची में रहेगी। पुराने अनुरोध हटाए नहीं जाएंगे।</div>
+</section>
+
 <section class="card" id="purchaseSettings">
 <h2>Purchase Page Settings</h2>
 <p class="note">ये सेटिंग्स Purchase Page पर दिखेंगी। Save करने पर TEST Worker में सुरक्षित होंगी। Production पर कोई बदलाव नहीं होगा।</p>
@@ -161,7 +171,7 @@ function clearToken(){
   $('token').value='';
   $('rows').innerHTML='<tr><td colspan="5">Connect to load license records.</td></tr>';
   $('newkey').classList.add('hidden');
-  say('Token cleared from this page.');
+  $('paymentRows').innerHTML='<tr><td colspan="5">Connect करके Payment Requests लोड करें।</td></tr>'; $('paymentMessage').textContent=''; $('paymentKey').classList.add('hidden'); say('Token cleared from this page.');
 }
 
 async function api(path,body={},method='POST'){
@@ -202,6 +212,7 @@ async function loadLicenses(){
   try{
     say('Loading license records…');
     const d=await api('/admin/list');
+    await loadPayments();
 
     $('rows').innerHTML=(d.licenses||[]).map(x=>`
       <tr>
@@ -461,6 +472,33 @@ function showBrandLogoPreview(src){const box=$('pBrandLogoPreview');if(!box)retu
 $('pBrandLogoFile')?.addEventListener('change',async()=>{const file=$('pBrandLogoFile').files[0];if(!file)return;if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>300*1024){$('purchaseMessage').textContent='Logo PNG/JPG/WebP हो और 300 KB से छोटी हो।';$('pBrandLogoFile').value='';return;}try{window.currentBrandLogoImage=await fileToDataUrl(file);showBrandLogoPreview(window.currentBrandLogoImage);$('adminBrandLogo').src=window.currentBrandLogoImage;}catch{$('purchaseMessage').textContent='Logo पढ़ने में समस्या हुई।';}});
 function showPurchaseQrPreview(src){const box=$('pQrPreview');if(!box)return;box.innerHTML='';if(!src)return;const img=document.createElement('img');img.src=src;img.alt='PhonePe QR preview';img.style.cssText='max-width:180px;max-height:180px;object-fit:contain;border:1px solid #65532f;border-radius:10px;padding:5px;background:#fff';box.appendChild(img);}
 $('pQrFile')?.addEventListener('change',async()=>{const file=$('pQrFile').files[0];if(!file)return;if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>300*1024){$('purchaseMessage').textContent='QR फोटो PNG/JPG/WebP हो और 300 KB से छोटी हो।';$('pQrFile').value='';return;}try{showPurchaseQrPreview(await fileToDataUrl(file));$('pQr').value='';}catch{$('purchaseMessage').textContent='QR फोटो पढ़ने में समस्या हुई।';}});
+
+async function loadPayments(){
+ try{
+  $('paymentMessage').textContent='Payment records लोड हो रहे हैं…';
+  const d=await api('/admin/payments',{},'GET');
+  const rows=d.payments||[];
+  $('paymentRows').innerHTML=rows.length?rows.map(x=>{
+   const status=esc(x.status);
+   const actions=x.status==='PENDING'
+    ? '<button onclick="reviewPayment(\''+esc(x.id)+'\',\'APPROVED\')">Verify & Approve</button><button class="danger" onclick="reviewPayment(\''+esc(x.id)+'\',\'REJECTED\')">Reject</button>'
+    : (x.license_id?'License: '+esc(x.license_id):'—');
+   return '<tr><td>'+esc(x.customer_name)+'<br><span class="note">'+esc(x.customer_mobile)+'</span></td><td>'+esc(x.plan_label)+'<br>₹'+esc(x.amount)+'</td><td>'+esc(x.id)+'<br><span class="note">'+esc(x.created_at)+'</span></td><td><span class="status">'+status+'</span></td><td>'+actions+'</td></tr>';
+  }).join(''):'<tr><td colspan="5">अभी कोई Payment Request नहीं है।</td></tr>';
+  $('paymentMessage').textContent='कुल अनुरोध: '+rows.length;
+ }catch(e){$('paymentMessage').textContent='Payment list error: '+e.message;}
+}
+async function reviewPayment(id,action){
+ const promptText=action==='APPROVED'?'क्या आपने PhonePe/बैंक में भुगतान की पुष्टि कर ली है? तभी OK दबाएँ।':'क्या आप इस Payment Request को Reject करना चाहते हैं?';
+ if(!confirm(promptText))return;
+ try{
+  const d=await api('/admin/payment-action',{paymentId:id,action});
+  $('paymentMessage').textContent=action==='APPROVED'?'Payment verified. नया INACTIVE License बनाया गया।':'Payment request rejected.';
+  if(d.licenseKey){$('paymentKey').textContent='नया License Key (ग्राहक को सुरक्षित रूप से भेजें): '+d.licenseKey;$('paymentKey').classList.remove('hidden');}
+  await loadPayments();
+ }catch(e){$('paymentMessage').textContent='Action failed: '+e.message;}
+}
+
 </script>
 </body>
 </html>
